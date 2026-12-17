@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <link
+      href="/assets/styles.css"
+      rel="stylesheet"
+    />
+    <title>Agentic AI series: LLM refresher and Agentic AI cookbook | Tuyen Huynh</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Yomogi&family=Fira+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    
+      <link
+        href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+        rel="stylesheet"
+        crossorigin="anonymous"
+      />
+    
+  </head>
+  <body>
+    
+    
+    <div id="page">
+      
+      
+      <nav
+        id="tab-bar"
+        aria-label="Site sections">
+        
+          <a
+            href="/"
+            class="tab"
+            >about me</a>
+        
+          <a
+            href="/blog/"
+            class="tab"
+            >blog</a>
+        
+        
+        
+          
+      <div
+        class="tab post-tab is-active"
+        data-url="/blog/agentic-ai-i/"
+        data-title="Agentic AI series: LLM refresher and Agentic AI cookbook">
+        <a
+          href="/blog/agentic-ai-i/"
+          class="post-tab-link"
+          title="Agentic AI series: LLM refresher and Agentic AI cookbook"
+          aria-current="page">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+          <span class="post-tab-title">Agentic AI series: LLM refresher and Agentic AI cookbook</span>
+        </a>
+        <button
+          type="button"
+          class="post-tab-close"
+          aria-label="Close tab: Agentic AI series: LLM refresher and Agentic AI cookbook"
+          title="Close tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+      </div>
+    
+        
+      </nav>
+      <template id="post-tab-template">
+        
+      <div
+        class="tab post-tab"
+        data-url=""
+        data-title="">
+        <a
+          href=""
+          class="post-tab-link"
+          title=""
+          >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+          <span class="post-tab-title"></span>
+        </a>
+        <button
+          type="button"
+          class="post-tab-close"
+          aria-label="Close tab: "
+          title="Close tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+      </div>
+    
+      </template>
+      
+      <script>
+      (() => {
+          const storageKey = "open-post-tabs";
+          const tabBar = document.getElementById("tab-bar");
+          const tabTemplate = document.getElementById("post-tab-template");
+          // tab of the post on this page (from the server); null on other pages
+          const currentTab = tabBar.querySelector(".post-tab.is-active");
+
+          const readTabs = () => {
+            try {
+              const tabs = JSON.parse(sessionStorage.getItem(storageKey));
+              return Array.isArray(tabs)
+                ? tabs.filter(tab => typeof tab?.url === "string" && tab.url.startsWith("/blog/") && typeof tab.title === "string")
+                : [];
+            } catch {
+              return [];
+            }
+          };
+
+          const writeTabs = tabs => {
+            try {
+              sessionStorage.setItem(storageKey, JSON.stringify(tabs));
+            } catch {
+              // storage is blocked; the tabs then last for this page only
+            }
+          };
+
+          const makeTab = ({url, title}) => {
+            const tab = tabTemplate.content.firstElementChild.cloneNode(true);
+            tab.dataset.url = url;
+            tab.dataset.title = title;
+            const link = tab.querySelector(".post-tab-link");
+            link.href = url;
+            link.title = title;
+            tab.querySelector(".post-tab-title").textContent = title;
+            tab.querySelector(".post-tab-close").setAttribute("aria-label", `Close tab: ${title}`);
+            return tab;
+          };
+
+          // open the tab of this page's post (at the end, if it is new), then rebuild the post tabs in order
+          const renderTabs = () => {
+            const tabs = readTabs();
+            if (currentTab) {
+              const entry = {url: currentTab.dataset.url, title: currentTab.dataset.title};
+              const index = tabs.findIndex(tab => tab.url === entry.url);
+              if (index === -1) {
+                tabs.push(entry);
+              } else {
+                tabs[index] = entry;
+              }
+              writeTabs(tabs);
+            }
+            tabBar.querySelectorAll(".post-tab:not(.is-active)").forEach(tab => tab.remove());
+            tabs.forEach(tab => {
+              tabBar.append(tab.url === currentTab?.dataset.url ? currentTab : makeTab(tab));
+            });
+          };
+
+          // close a tab; closing the active tab opens the tab on its right, else the tab on its left, else the blog list
+          tabBar.addEventListener("click", event => {
+            const closeBtn = event.target.closest(".post-tab-close");
+            if (!closeBtn) {
+              return;
+            }
+            const tab = closeBtn.closest(".post-tab");
+            const postTabs = [...tabBar.querySelectorAll(".post-tab")];
+            const index = postTabs.indexOf(tab);
+            writeTabs(readTabs().filter(t => t.url !== tab.dataset.url));
+            if (tab === currentTab) {
+              const next = postTabs[index + 1] ?? postTabs[index - 1];
+              // `replace`, so that the Back button does not open the closed post again
+              window.location.replace(next ? next.dataset.url : "/blog/");
+            } else {
+              tab.remove();
+            }
+          });
+
+          // when the tab strip overflows (narrow screen), scroll the strip (not the page) so that the active post tab shows
+          const showCurrentTab = () => {
+            if (!currentTab) {
+              return;
+            }
+            const hidden = currentTab.getBoundingClientRect().right - tabBar.getBoundingClientRect().right;
+            if (hidden > 0) {
+              tabBar.scrollLeft += hidden + parseFloat(getComputedStyle(tabBar).paddingRight);
+            }
+          };
+
+          renderTabs();
+          showCurrentTab();
+          // web fonts change the tab widths after they load
+          document
+            .fonts
+            .ready
+            .then(showCurrentTab);
+          // a page restored by the Back/Forward buttons keeps its old tabs; rebuild them
+          window.addEventListener("pageshow", event => {
+            if (event.persisted) {
+              renderTabs();
+              showCurrentTab();
+            }
+          });
+        })();
+      </script>
+      <main id="innerBody">
+        
+<article
+  class="post"
+  data-reading-mode="plain">
+  <header class="post-header">
+    <h1>Agentic AI series: LLM refresher and Agentic AI cookbook</h1>
+    <div class="post-meta">
+      
+      <div class="post-facts">
+        <time datetime="2026-12-17">17 December 2026</time>
+        <span aria-hidden="true">·</span>
+        <span>5 min read</span>
+      </div>
+      
+      <div
+        class="reading-mode"
+        role="radiogroup"
+        aria-labelledby="reading-mode-label"
+        hidden>
+        <span id="reading-mode-label">Reading mode</span>
+        <span class="reading-mode-options">
+          <label title="Plain: all of the post is clear">
+            <input
+              type="radio"
+              name="reading-mode"
+              value="plain"
+              autocomplete="off"
+              checked />
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H3" /><path d="M17 18H3" /><path d="M21 6H3" /></svg>
+            <span>Plain</span>
+          </label>
+          <label title="Presentation: the section at the middle of the window is clear, the other sections are grey">
+            <input
+              type="radio"
+              name="reading-mode"
+              value="presentation"
+              autocomplete="off" />
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg>
+            <span>Presentation</span>
+          </label>
+        </span>
+      </div>
+    </div>
+  </header>
+  <div class="post-body">
+    <h1 id="foreword" tabindex="-1">Foreword</h1>
+<p>The target audience of this blog post (or presentation) are OUCRU researchers, not all things will be as in-depth as you would find in other amazing sources, e.g. <a href="https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi">3Blue1Brown video series on Deep Learning and LLMs</a>.</p>
+<p>I originally envisioned this post to be very technical. I then went through an internal dilemma between writing what I want to talk about, versus writing what people would be interested about (given the title of the talk). I ended up compromising between both, dipping a little bit into the more theoretical and technical side of LLM/AI, which I also strongly believe everyone should know, and also talk about more practical stuff regarding Agentic AI.</p>
+<h1 id="a-condensed-and-quick-refresher-on-llms" tabindex="-1">A condensed and quick refresher on LLMs</h1>
+<p>LLM = Large Language <strong>Model</strong>. At the end of the day, it is a model, and like any other model. Inputs and outputs are defined, sample input-output pairs are collected, it is trained on that data, and used to predict outputs based on inputs.</p>
+<p>For an LLM is trained on the natural language of humans, the inputs are a series <em>words</em> (i.e. a sentence, paragraph), and it predicts what comes after, autoregressively. For this to work as good as it is now, .... It is <em>large</em>. A usable model would typically be more than 20-billion parameters. <strong>Hence, Large Language Model</strong>. Propietary models that we all use are huge:</p>
+<table>
+<thead>
+<tr>
+<th>Vendor</th>
+<th>Model</th>
+<th>Information about parameter count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenAI</td>
+<td>GPT-3 (2020)</td>
+<td><a href="https://github.com/openai/gpt-3/blob/master/model-card.md">175-billion</a></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>GPT-4 (Mar 2023)</td>
+<td>~1.8-trillion (alledgely)</td>
+</tr>
+<tr>
+<td>Google</td>
+<td>Gemini</td>
+<td>Undisclosed</td>
+</tr>
+<tr>
+<td>Google</td>
+<td>Custom Gemini for Apple Siri (2026)</td>
+<td>~1.2-trillion (alledgely)</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>Claude Opus (Apr 2026 version)</td>
+<td>~5-trillion (alledgely)</td>
+</tr>
+<tr>
+<td>Anthropic</td>
+<td>Claude Fable 5 (Jun 2026)</td>
+<td>Undisclosed; estimated ~3.5-trillion</td>
+</tr>
+<tr>
+<td>xAI</td>
+<td>Grok 4.7 (Sep 2026)</td>
+<td><a href="https://decrypt.co/378824/xai-launches-grok-4-7">2.1-trillion</a></td>
+</tr>
+<tr>
+<td>xAI</td>
+<td>Grok 5</td>
+<td>6-trillion and 10-trillion (<a href="https://x.com/elonmusk/status/2041754402239975479">if you trust Elon</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>LLMs are based on an architecture called <a href="https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/">Transformers</a> (or a derivative), originally developed by Google scientists to improve their text translation models. They incidentally (possibly intentionally?) created a very efficient way to model the human language itself.</p>
+<h1 id="more-than-a-chatbot" tabindex="-1">More than a chatbot</h1>
+<p>When the first AI chatbot hits the public in Nov 2022 (which uses ChatGPT-3.5 underneath) it became a global phenomenon. People were enamored with a chatbot that actually understands what you are saying, and responds with context. Again, because of the nature of the model, it succesfully mimics intellegence by answering in natural language, autoregressively predict words that have high probabilities of following one after another.</p>
+<h1 id="agentic-ai" tabindex="-1">Agentic AI</h1>
+<h2 id="the-history-lesson" tabindex="-1">The history lesson<sup class="footnote-ref"><a href="#fn1" id="fnref1">1</a></sup></h2>
+<p><em>Appreciating the history and the forefathers of today's technologies</em></p>
+<p>Ok, so, there is this concept called &quot;agents&quot; tracing all the way back in 1948(!), where Norbert Wiener introduced the idea of feedback loops between human and machines<sup class="footnote-ref"><a href="#fn2" id="fnref2">2</a></sup>. In such an environment, an <strong>agent</strong> should be able to sense their environment, process information and adjust behavior accordingly.</p>
+<figure class="history-demo" id="history-demo-feedback" data-demo="feedback">
+<noscript>This demo needs JavaScript.</noscript>
+<figcaption>A feedback loop, in the spirit of Wiener. Many times each second, the gecko senses where the mosquito is, processes the distance, and acts: it runs towards the mosquito. Close the gecko’s eyes to cut the loop. The gecko then runs to the place where it last saw the mosquito, and stays there. Move your pointer (or finger) over the box to steer the mosquito.</figcaption>
+</figure>
+<p>In 1959, Oliver Selfridge<sup class="footnote-ref"><a href="#fn3" id="fnref3">3</a></sup> established a conceptual structure where specialised <strong>computational entities</strong> have specific decision-making tasks that can be performed in parallel. Yes, ~67 years ago, someone already thought of exactly what AI agents should be and how they should function.</p>
+<figure class="history-demo" id="history-demo-pandemonium" data-demo="pandemonium">
+<noscript>This demo needs JavaScript.</noscript>
+<figcaption>A small Pandemonium, after Selfridge (1959). Draw a letter: click the strokes, or click a letter. The feature demons count the lines and the angles. Each cognitive demon compares the counts with its own letter, and shouts: the better the match, the louder the shout (and the darker the tile). The decision demon picks the loudest one. All the demons work at the same time, and each one has only one small job. They count the features but do not know where the features are, so they are easy to fool.</figcaption>
+</figure>
+<p>Other ground-breaking works surrounding the philosophy and concepts of agents continue until the 2010s.</p>
+<p>In 2017, the famous &quot;Attention Is All You Need&quot;<sup class="footnote-ref"><a href="#fn4" id="fnref4">4</a></sup> manuscript was uploaded to arXiv, marking <strong>a new era of natural language modelling and the birth of Large Language Models</strong>.</p>
+<figure class="history-demo" id="history-demo-attention" data-demo="attention">
+<noscript>This demo needs JavaScript.</noscript>
+<figcaption>Self-attention, the main part of the Transformer. Each word looks at the other words of the sentence to get its meaning in context. Point at (or click) a word on the left to see where it looks: the thicker the line and the darker the word on the right, the more attention it gets. Then change the last word, and see what “it” is. The weights are made by hand for this demo; a real model learns them, and has many layers and attention heads.</figcaption>
+</figure>
+<p>Indeed, LLMs are not the agents themselves (people were not expecting agents to come from LLMs anyway!), but they provided the critical backbone to define and create agents, i.e. a &quot;software&quot; that can <strong>understand natural langnauge instructions and able to adapt to changing environments</strong>.</p>
+<p>The output quality LLMs from the olden days (~10 years ago) depends a lot on the input prompt from the human. This led to people developing what's called <strong>prompt engineering techniques</strong>, which are basically sets of prompt template that you should follow if you want to get better outputs.</p>
+<p>One such technique is called <strong>Chain-of-Thought</strong> (CoT) prompting<sup class="footnote-ref"><a href="#fn5" id="fnref5">5</a></sup>, where you guide the LLM through a series of logical steps, creating a <strong>reasoning</strong> process. Note that this happens during <strong>model training</strong>, not during inference.</p>
+<figure class="history-demo" id="history-demo-cot" data-demo="cot">
+<noscript>This demo needs JavaScript.</noscript>
+<figcaption>Standard prompting and chain-of-thought prompting, adapted from Figure 1 of Wei et al. (2022). The two prompts have the same worked example; only in the chain-of-thought prompt does its answer show the steps (marked). The model outputs are scripted for this demo; they follow the pattern in the paper.</figcaption>
+</figure>
+<script src="history-demos.js" defer></script>
+<p>Alright, that's all you need to know for the next section</p>
+<h2 id="ok-what-are-ai-agents" tabindex="-1">Ok, what are AI agents?</h2>
+<hr>
+<hr class="footnotes-sep">
+<section class="footnotes">
+<ol class="footnotes-list">
+<li id="fn1" class="footnote-item"><p>https://www.ibm.com/think/topics/evolution-of-ai-agents <a href="#fnref1" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn2" class="footnote-item"><p>Wiener, Norbert, and John von Neumann. &quot;Cybernetics or Control and Communication in the Animal and the Machine.&quot; Physics Today 2.5 (1949): 33-34. <a href="#fnref2" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn3" class="footnote-item"><p>Selfridge, Oliver G. &quot;Pandemonium: A paradigm for learning.&quot; Neurocomputing: foundations of research. 1988. 115-122. <a href="#fnref3" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn4" class="footnote-item"><p>Vaswani, Ashish, et al. &quot;Attention is all you need.&quot; Advances in neural information processing systems 30 (2017). <a href="#fnref4" class="footnote-backref">↩︎</a></p>
+</li>
+<li id="fn5" class="footnote-item"><p>Wei, Jason, et al. &quot;Chain-of-thought prompting elicits reasoning in large language models.&quot; Advances in neural information processing systems 35 (2022): 24824-24837. <a href="#fnref5" class="footnote-backref">↩︎</a></p>
+</li>
+</ol>
+</section>
+
+  </div>
+</article>
+
+
+<script>
+  (() => {
+    // the headings of the post text; not the hidden "Footnotes" heading of .mdx, and not the headings in a `<details>` box (closed, it has no position)
+    const headings = [...document.querySelectorAll(".post-body :is(h1, h2, h3)[id]")].filter(heading => !heading.closest(".footnotes, details"));
+    if (headings.length < 2) {
+      return;
+    }
+
+    const tracker = document.createElement("nav");
+    tracker.className = "progress-tracker";
+    tracker.setAttribute("aria-label", "Contents");
+    // the lines are a picture of the list; screen readers read the list
+    const lines = document.createElement("div");
+    lines.className = "progress-tracker-lines";
+    lines.setAttribute("aria-hidden", "true");
+    const panel = document.createElement("ol");
+    panel.className = "progress-tracker-panel";
+    tracker.append(lines, panel);
+
+    // after a click on a heading, its line stays dark until the reader scrolls again:
+    // near the end of the page, the page cannot move a short section to the top, and `update` would then show the last section
+    let clicked = null;
+
+    const items = headings.map(heading => {
+      const level = heading.tagName.slice(1);
+      const line = document.createElement("span");
+      line.className = "progress-tracker-line";
+      line.dataset.level = level;
+      lines.append(line);
+
+      // a copy of the heading text (math too), without its footnote numbers, links, and ids (they must stay unique)
+      const label = heading.cloneNode(true);
+      label.querySelectorAll(".footnote-ref, sup:has(> a[data-footnote-ref])").forEach(el => el.remove());
+      label.querySelectorAll("a").forEach(el => el.replaceWith(...el.childNodes));
+      label.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      const link = document.createElement("a");
+      link.className = "progress-tracker-link";
+      link.dataset.level = level;
+      link.href = `#${heading.id}`;
+      link.append(...label.childNodes);
+      const listItem = document.createElement("li");
+      listItem.append(link);
+      panel.append(listItem);
+
+      // the .mdx headings have no `tabindex`; with `-1`, the heading can get the focus (below) but is not a Tab stop
+      if (!heading.hasAttribute("tabindex")) {
+        heading.setAttribute("tabindex", "-1");
+      }
+      link.addEventListener("click", event => {
+        // Ctrl/Cmd/Shift + click: the browser opens the link (new tab or window)
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        const lock = {
+          index: items.findIndex(item => item.link === link),
+          y: null
+        };
+        clicked = lock;
+        setActive(lock.index);
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        heading.scrollIntoView({
+          behavior: reduceMotion
+            ? "auto"
+            : "smooth",
+          block: "start"
+        });
+        // `replace`, so that the Back button leaves the post and does not go through its sections
+        history.replaceState(null, "", link.hash);
+        // the next Tab goes on from the heading
+        heading.focus({preventScroll: true});
+        // a browser without the `scrollend` event (or a click that does not scroll): the scroll is done after 1 s
+        setTimeout(() => {
+          if (clicked === lock && lock.y === null) {
+            lock.y = window.scrollY;
+          }
+        }, 1000);
+      });
+      return {line, link};
+    });
+
+    let activeIndex = -1;
+    const setActive = index => {
+      if (index === activeIndex) {
+        return;
+      }
+      activeIndex = index;
+      items.forEach(({line, link}, i) => {
+        line.classList.toggle("is-read", i < index);
+        line.classList.toggle("is-active", i === index);
+        if (i === index) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      // a long list scrolls in its box: keep the active heading in the middle of the box, but not while the reader uses the box
+      const link = items[index].link;
+      if (panel.scrollHeight > panel.clientHeight && !tracker.matches(":hover")) {
+        panel.scrollTop = link.offsetTop - (panel.clientHeight - link.offsetHeight) / 2;
+      }
+    };
+
+    // the active section: the last heading at or above 80px from the top of the window (a heading that a click moved to the top is at 2rem,
+    // see `scroll-mt` in the styles); at the end of the page, the last heading; above the first heading, the first heading.
+    // A page that is too short to scroll is not "at the end": its first heading is active
+    const update = () => {
+      if (clicked) {
+        if (clicked.y === null || Math.abs(window.scrollY - clicked.y) < 2) {
+          return;
+        }
+        clicked = null;
+      }
+      const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const index = atEnd
+        ? headings.length - 1
+        : headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 80);
+      setActive(Math.max(index, 0));
+    };
+
+    // one update for each frame, on scroll, on resize, and when the post changes height (an image loads, a `<details>` box opens)
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+      }
+    };
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scrollend", () => {
+      if (clicked && clicked.y === null) {
+        clicked.y = window.scrollY;
+      }
+    });
+    new ResizeObserver(scheduleUpdate).observe(document.querySelector(".post-body"));
+
+    // before the page card, so that the Tab order is: tab bar, headings, post
+    document.getElementById("innerBody").before(tracker);
+    update();
+  })();
+</script>
+
+
+
+<script>
+  (() => {
+    const article = document.querySelector(".post");
+    const body = article?.querySelector(".post-body");
+    const control = article?.querySelector(".reading-mode");
+    if (!body || !control) {
+      return;
+    }
+
+    // the chunks: lists of the elements of `.post-body`, in order; each element gets `data-chunk` (its chunk number)
+    const chunks = [];
+    // the last chunk has only headings (so far), and the last of them has this level
+    let headingsOnly = false;
+    let lastLevel = 0;
+    let inFootnotes = false;
+    [...body.children].forEach(el => {
+      const level = /^H[1-6]$/.test(el.tagName)
+        ? Number(el.tagName[1])
+        : 0;
+      // the footnotes at the end (.md: `hr.footnotes-sep` and `section.footnotes`, .mdx: `section[data-footnotes]`)
+      const isFootnotes = el.matches(".footnotes-sep, .footnotes, [data-footnotes]");
+      let startsChunk = chunks.length === 0;
+      if (isFootnotes) {
+        startsChunk ||= !inFootnotes;
+        inFootnotes = true;
+      } else if (level > 0 && !inFootnotes) {
+        startsChunk ||= !(headingsOnly && level > lastLevel);
+      }
+      if (startsChunk) {
+        chunks.push([]);
+        headingsOnly = true;
+      }
+      chunks.at(-1).push(el);
+      el.dataset.chunk = chunks.length - 1;
+      if (level > 0 && !isFootnotes) {
+        lastLevel = level;
+      } else {
+        headingsOnly = false;
+      }
+    });
+    // a post with one chunk does not need the switch
+    if (chunks.length < 2) {
+      return;
+    }
+
+    const isPresenting = () => article.dataset.readingMode === "presentation";
+
+    let activeIndex = -1;
+    const setActive = index => {
+      if (index === activeIndex) {
+        return;
+      }
+      activeIndex = index;
+      chunks.forEach((els, i) => els.forEach(el => el.classList.toggle("is-current-chunk", i === index)));
+    };
+
+    // after a click on a link to a part of this post (progress tracker, `[see](#id)`, the ↩ of a footnote), the chunk of that part stays clear
+    // until the reader scrolls again: a short chunk that the link moved to the top of the window is not at the middle of the window
+    let lock = null;
+
+    // the active chunk: the last chunk that starts at or above the focus line. The focus line is at the middle of the window;
+    // near the top of the page it moves up to the top of the window, and near the end it moves down to the bottom,
+    // so that each chunk is active for some part of the scroll, the first chunk at the top of the page, and the last chunk at the end
+    const update = () => {
+      if (!isPresenting()) {
+        return;
+      }
+      if (lock) {
+        if (lock.y === null || Math.abs(window.scrollY - lock.y) < 2) {
+          setActive(lock.index);
+          return;
+        }
+        lock = null;
+      }
+      const height = window.innerHeight;
+      const half = height / 2;
+      const scrolled = Math.max(window.scrollY, 0);
+      const remaining = Math.max(document.documentElement.scrollHeight - height - scrolled, 0);
+      const focus = Math.min(scrolled, half) + Math.max(half - remaining, 0);
+      const index = chunks.findLastIndex(els => {
+        // the first element of the chunk that is in the layout (the `hr.footnotes-sep` is hidden)
+        const first = els.find(el => el.getClientRects().length > 0);
+        return first !== undefined && first.getBoundingClientRect().top <= focus;
+      });
+      setActive(Math.max(index, 0));
+    };
+
+    // one update for each frame, on scroll, on resize, and when the post changes height (an image loads, a `<details>` box opens)
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+      }
+    };
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
+    window.addEventListener("resize", scheduleUpdate);
+    new ResizeObserver(scheduleUpdate).observe(body);
+
+    // the progress tracker stops the default action of its links, but the click still comes here.
+    // Not the footnote numbers: on a touch screen, the first tap only shows the footnote in a box, and the page does not move
+    document.addEventListener("click", event => {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (!isPresenting() || !link || link.matches("[data-footnote-ref], .footnote-ref a")) {
+        return;
+      }
+      // Ctrl/Cmd/Shift + click: the browser opens the link in a new tab or window
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      let target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      // the element of `.post-body` that holds the target
+      while (target && target.parentElement !== body) {
+        target = target.parentElement;
+      }
+      if (!target?.dataset.chunk) {
+        return;
+      }
+      const current = {
+        index: Number(target.dataset.chunk),
+        y: null
+      };
+      lock = current;
+      setActive(current.index);
+      // a browser without the `scrollend` event (or a click that does not scroll): the scroll is done after 1 s
+      setTimeout(() => {
+        if (lock === current && current.y === null) {
+          current.y = window.scrollY;
+        }
+      }, 1000);
+    });
+    window.addEventListener("scrollend", () => {
+      if (lock && lock.y === null) {
+        lock.y = window.scrollY;
+      }
+    });
+
+    // the mode: "plain" or "presentation"
+    const storageKey = "reading-mode";
+    const readMode = () => {
+      try {
+        return localStorage.getItem(storageKey) === "presentation"
+          ? "presentation"
+          : "plain";
+      } catch {
+        // storage is blocked
+        return "plain";
+      }
+    };
+    const setMode = mode => {
+      article.dataset.readingMode = mode;
+      control.querySelector(`input[value="${mode}"]`).checked = true;
+      lock = null;
+      activeIndex = -1;
+      update();
+    };
+
+    control.addEventListener("change", event => {
+      const mode = event.target.value;
+      try {
+        localStorage.setItem(storageKey, mode);
+      } catch {
+        // storage is blocked; the mode then lasts for this page only
+      }
+      setMode(mode);
+    });
+    // a page restored by the Back/Forward buttons: the reader can have changed the mode on another post
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        setMode(readMode());
+      }
+    });
+
+    control.hidden = false;
+    setMode(readMode());
+  })();
+</script>
+
+
+
+
+<script>
+  (() => {
+    // footnote numbers (.mdx: `data-footnote-ref`, .md: `sup.footnote-ref`)
+    const refSelector = ".post-body a[data-footnote-ref], .post-body .footnote-ref a";
+    const refs = document.querySelectorAll(refSelector);
+    if (refs.length === 0) {
+      return;
+    }
+
+    const popup = document.createElement("div");
+    popup.className = "footnote-popup";
+    popup.setAttribute("role", "tooltip");
+    popup.hidden = true;
+    document.querySelector(".post-body").append(popup);
+
+    let activeRef = null;
+    // how the box was opened: "mouse", "keyboard", or "touch"; only the same input closes it again
+    let openedBy = null;
+    let hideTimer = 0;
+    let lastPointerType = "mouse";
+
+    // below the number (above it if there is no room below), centred on it, and inside the window
+    const place = ref => {
+      const gap = 6;
+      const margin = 12;
+      const refBox = ref.getBoundingClientRect();
+      const parentBox = popup.offsetParent.getBoundingClientRect();
+      const width = popup.offsetWidth;
+      const height = popup.offsetHeight;
+      const viewportWidth = document.documentElement.clientWidth;
+      const left = Math.min(Math.max(refBox.left + refBox.width / 2 - width / 2, margin), viewportWidth - margin - width);
+      const below = refBox.bottom + gap;
+      const above = refBox.top - gap - height;
+      const top = below + height > window.innerHeight - margin && above > margin
+        ? above
+        : below;
+      popup.style.setProperty("--footnote-x", `${left - parentBox.left}px`);
+      popup.style.setProperty("--footnote-y", `${top - parentBox.top}px`);
+    };
+
+    const show = (ref, via) => {
+      clearTimeout(hideTimer);
+      openedBy = via;
+      const note = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
+      if (!note) {
+        return;
+      }
+      if (activeRef !== ref) {
+        // copy of the footnote, without its "back to text" link and ids (they must stay unique)
+        const copy = note.cloneNode(true);
+        copy.querySelectorAll(".footnote-backref, [data-footnote-backref]").forEach(el => el.remove());
+        copy.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        popup.replaceChildren(...copy.childNodes);
+        activeRef = ref;
+      }
+      popup.hidden = false;
+      place(ref);
+    };
+
+    const hide = () => {
+      clearTimeout(hideTimer);
+      popup.hidden = true;
+      activeRef = null;
+      openedBy = null;
+    };
+
+    // a short delay, so that the mouse can move from the number into the box
+    const hideSoon = () => {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hide, 250);
+    };
+
+    refs.forEach(ref => {
+      ref.addEventListener("pointerdown", event => {
+        lastPointerType = event.pointerType;
+      });
+      ref.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse") {
+          show(ref, "mouse");
+        }
+      });
+      ref.addEventListener("pointerleave", event => {
+        if (event.pointerType === "mouse" && openedBy === "mouse") {
+          hideSoon();
+        }
+      });
+      // keyboard focus only (a click also focuses the link, but not with :focus-visible)
+      ref.addEventListener("focus", () => {
+        if (ref.matches(":focus-visible")) {
+          show(ref, "keyboard");
+        }
+      });
+      ref.addEventListener("blur", () => {
+        if (openedBy === "keyboard") {
+          hideSoon();
+        }
+      });
+      ref.addEventListener("click", event => {
+        if (lastPointerType !== "mouse" && activeRef !== ref) {
+          // touch: the first tap shows the box
+          event.preventDefault();
+          show(ref, "touch");
+        } else {
+          // mouse click, Enter key, or a second tap: the link jumps to the footnote at the end, so the box is not needed
+          hide();
+        }
+        lastPointerType = "mouse";
+      });
+    });
+
+    popup.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+    popup.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && openedBy === "mouse") {
+        hideSoon();
+      }
+    });
+    // close with Escape, or with a click or tap outside the box
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        hide();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!popup.hidden && !popup.contains(event.target) && !event.target.closest(refSelector)) {
+        hide();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (activeRef) {
+        place(activeRef);
+      }
+    });
+  })();
+</script>
+
+      </main>
+    </div>
+    
+    <button
+      type="button"
+      id="scroll-top-btn"
+      aria-label="Scroll to top"
+      title="Scroll to top">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg>
+    </button>
+    <script>
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+      const toggleScrollTopBtn = () => {
+        scrollTopBtn
+          .classList
+          .toggle("is-shown", window.scrollY > 400);
+      };
+      window.addEventListener("scroll", toggleScrollTopBtn, {passive: true});
+      toggleScrollTopBtn();
+      scrollTopBtn.addEventListener("click", () => {
+        const reduceMotion = window
+          .matchMedia("(prefers-reduced-motion: reduce)")
+          .matches;
+        window.scrollTo({
+          top: 0,
+          behavior: reduceMotion
+            ? "auto"
+            : "smooth"
+        });
+      });
+    </script>
+  </body>
+</html>

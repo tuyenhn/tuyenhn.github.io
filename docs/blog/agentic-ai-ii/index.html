@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+    <link
+      href="/assets/styles.css"
+      rel="stylesheet"
+    />
+    <title> | Tuyen Huynh</title>
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Yomogi&family=Fira+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    
+    
+      <link
+        href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css"
+        rel="stylesheet"
+        crossorigin="anonymous"
+      />
+    
+  </head>
+  <body>
+    
+    
+    <div id="page">
+      
+      
+      <nav
+        id="tab-bar"
+        aria-label="Site sections">
+        
+          <a
+            href="/"
+            class="tab"
+            >about me</a>
+        
+          <a
+            href="/blog/"
+            class="tab"
+            >blog</a>
+        
+        
+        
+          
+      <div
+        class="tab post-tab is-active"
+        data-url="/blog/agentic-ai-ii/"
+        data-title="">
+        <a
+          href="/blog/agentic-ai-ii/"
+          class="post-tab-link"
+          title=""
+          aria-current="page">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+          <span class="post-tab-title"></span>
+        </a>
+        <button
+          type="button"
+          class="post-tab-close"
+          aria-label="Close tab: "
+          title="Close tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+      </div>
+    
+        
+      </nav>
+      <template id="post-tab-template">
+        
+      <div
+        class="tab post-tab"
+        data-url=""
+        data-title="">
+        <a
+          href=""
+          class="post-tab-link"
+          title=""
+          >
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>
+          <span class="post-tab-title"></span>
+        </a>
+        <button
+          type="button"
+          class="post-tab-close"
+          aria-label="Close tab: "
+          title="Close tab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+        </button>
+      </div>
+    
+      </template>
+      
+      <script>
+      (() => {
+          const storageKey = "open-post-tabs";
+          const tabBar = document.getElementById("tab-bar");
+          const tabTemplate = document.getElementById("post-tab-template");
+          // tab of the post on this page (from the server); null on other pages
+          const currentTab = tabBar.querySelector(".post-tab.is-active");
+
+          const readTabs = () => {
+            try {
+              const tabs = JSON.parse(sessionStorage.getItem(storageKey));
+              return Array.isArray(tabs)
+                ? tabs.filter(tab => typeof tab?.url === "string" && tab.url.startsWith("/blog/") && typeof tab.title === "string")
+                : [];
+            } catch {
+              return [];
+            }
+          };
+
+          const writeTabs = tabs => {
+            try {
+              sessionStorage.setItem(storageKey, JSON.stringify(tabs));
+            } catch {
+              // storage is blocked; the tabs then last for this page only
+            }
+          };
+
+          const makeTab = ({url, title}) => {
+            const tab = tabTemplate.content.firstElementChild.cloneNode(true);
+            tab.dataset.url = url;
+            tab.dataset.title = title;
+            const link = tab.querySelector(".post-tab-link");
+            link.href = url;
+            link.title = title;
+            tab.querySelector(".post-tab-title").textContent = title;
+            tab.querySelector(".post-tab-close").setAttribute("aria-label", `Close tab: ${title}`);
+            return tab;
+          };
+
+          // open the tab of this page's post (at the end, if it is new), then rebuild the post tabs in order
+          const renderTabs = () => {
+            const tabs = readTabs();
+            if (currentTab) {
+              const entry = {url: currentTab.dataset.url, title: currentTab.dataset.title};
+              const index = tabs.findIndex(tab => tab.url === entry.url);
+              if (index === -1) {
+                tabs.push(entry);
+              } else {
+                tabs[index] = entry;
+              }
+              writeTabs(tabs);
+            }
+            tabBar.querySelectorAll(".post-tab:not(.is-active)").forEach(tab => tab.remove());
+            tabs.forEach(tab => {
+              tabBar.append(tab.url === currentTab?.dataset.url ? currentTab : makeTab(tab));
+            });
+          };
+
+          // close a tab; closing the active tab opens the tab on its right, else the tab on its left, else the blog list
+          tabBar.addEventListener("click", event => {
+            const closeBtn = event.target.closest(".post-tab-close");
+            if (!closeBtn) {
+              return;
+            }
+            const tab = closeBtn.closest(".post-tab");
+            const postTabs = [...tabBar.querySelectorAll(".post-tab")];
+            const index = postTabs.indexOf(tab);
+            writeTabs(readTabs().filter(t => t.url !== tab.dataset.url));
+            if (tab === currentTab) {
+              const next = postTabs[index + 1] ?? postTabs[index - 1];
+              // `replace`, so that the Back button does not open the closed post again
+              window.location.replace(next ? next.dataset.url : "/blog/");
+            } else {
+              tab.remove();
+            }
+          });
+
+          // when the tab strip overflows (narrow screen), scroll the strip (not the page) so that the active post tab shows
+          const showCurrentTab = () => {
+            if (!currentTab) {
+              return;
+            }
+            const hidden = currentTab.getBoundingClientRect().right - tabBar.getBoundingClientRect().right;
+            if (hidden > 0) {
+              tabBar.scrollLeft += hidden + parseFloat(getComputedStyle(tabBar).paddingRight);
+            }
+          };
+
+          renderTabs();
+          showCurrentTab();
+          // web fonts change the tab widths after they load
+          document
+            .fonts
+            .ready
+            .then(showCurrentTab);
+          // a page restored by the Back/Forward buttons keeps its old tabs; rebuild them
+          window.addEventListener("pageshow", event => {
+            if (event.persisted) {
+              renderTabs();
+              showCurrentTab();
+            }
+          });
+        })();
+      </script>
+      <main id="innerBody">
+        
+<article
+  class="post"
+  data-reading-mode="plain">
+  <header class="post-header">
+    <h1></h1>
+    <div class="post-meta">
+      
+      <div class="post-facts">
+        <time datetime="2026-12-16">16 December 2026</time>
+        <span aria-hidden="true">·</span>
+        <span>2 min read</span>
+      </div>
+      
+      <div
+        class="reading-mode"
+        role="radiogroup"
+        aria-labelledby="reading-mode-label"
+        hidden>
+        <span id="reading-mode-label">Reading mode</span>
+        <span class="reading-mode-options">
+          <label title="Plain: all of the post is clear">
+            <input
+              type="radio"
+              name="reading-mode"
+              value="plain"
+              autocomplete="off"
+              checked />
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12H3" /><path d="M17 18H3" /><path d="M21 6H3" /></svg>
+            <span>Plain</span>
+          </label>
+          <label title="Presentation: the section at the middle of the window is clear, the other sections are grey">
+            <input
+              type="radio"
+              name="reading-mode"
+              value="presentation"
+              autocomplete="off" />
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20" /><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" /><path d="m7 21 5-5 5 5" /></svg>
+            <span>Presentation</span>
+          </label>
+        </span>
+      </div>
+    </div>
+  </header>
+  <div class="post-body">
+    <h1 id="quantisation" tabindex="-1">Quantisation</h1>
+<h2 id="what-do-the-numbers-mean" tabindex="-1">What do the numbers mean?</h2>
+<p>An LLM is literally just a bunch of numbers, which are the weights of the tokens. These numbers packed into tensors (which are essentially stacks of matrices). When you &quot;use&quot; an LLM, or, in more technical terms, <em>run inference</em>, you are telling the inference engine to convert the input text into vectors, multiply them with the weights, and predict the next words/tokens. This is a massive simplification but it gets the idea through. <em>We will get into inference engines in the next section</em>.</p>
+<figure>
+<img src="tensor-meme.png">
+<figcaption>Tensors are stacks of matrices, which are rows/columns of vectors, which are list of scalars, which are numbers</figcaption>
+</figure>
+<p>As standard in the field, these numbers are stored as <strong>16-bit floating point numbers (FP16)</strong>. An FP16 number takes up 16 bits of memory (RAM) or storage (SSD/HDD), formatted as follows:</p>
+<figure>
+<img src="fp16-format.png">
+<figcaption>By derivative work: Habbit (talk)IEEE_754_Double_Floating_Point_Format.svg: Codekaizen - IEEE_754_Double_Floating_Point_Format.svg, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/5301259.</figcaption>
+</figure>
+<p>So, an FP16 number can range from -65504 to +65504 (sign and exponent), with a precision of 1/1024 or 0.0009765625 (fraction). This is very good for LLMs, having high precision means the position of tokens in the embedding space can be very exact, e.g. &quot;colour&quot; and &quot;color&quot; would be distinct embeddings in FP16 even though they mean the exact same thing.</p>
+<p>What sucks about FP16 is that it takes up so much space. These space are not only for SSD/HDD storage, but also, when running the model, you would typically load the whole thing into memory (RAM). Play with the slider below to get an idea of how much storage/memory a model would take up.</p>
+<figure class="model-size-demo">
+<noscript>This demo needs JavaScript.</noscript>
+<figcaption>The size of a dense model in FP16 is its number of parameters × 2 bytes (1 GB = 10<sup>9</sup> bytes). Drag the slider (log scale), or click a model. Blue: open-weight dense models. Amber: the models in the table above; most of their sizes are rumours or estimates. Only the weights are counted; running a model needs more memory than this.</figcaption>
+</figure>
+<script src="model-size-demo.js" defer></script>
+<h2 id="rounding-off" tabindex="-1">Rounding off</h2>
+
+  </div>
+</article>
+
+
+<script>
+  (() => {
+    // the headings of the post text; not the hidden "Footnotes" heading of .mdx, and not the headings in a `<details>` box (closed, it has no position)
+    const headings = [...document.querySelectorAll(".post-body :is(h1, h2, h3)[id]")].filter(heading => !heading.closest(".footnotes, details"));
+    if (headings.length < 2) {
+      return;
+    }
+
+    const tracker = document.createElement("nav");
+    tracker.className = "progress-tracker";
+    tracker.setAttribute("aria-label", "Contents");
+    // the lines are a picture of the list; screen readers read the list
+    const lines = document.createElement("div");
+    lines.className = "progress-tracker-lines";
+    lines.setAttribute("aria-hidden", "true");
+    const panel = document.createElement("ol");
+    panel.className = "progress-tracker-panel";
+    tracker.append(lines, panel);
+
+    // after a click on a heading, its line stays dark until the reader scrolls again:
+    // near the end of the page, the page cannot move a short section to the top, and `update` would then show the last section
+    let clicked = null;
+
+    const items = headings.map(heading => {
+      const level = heading.tagName.slice(1);
+      const line = document.createElement("span");
+      line.className = "progress-tracker-line";
+      line.dataset.level = level;
+      lines.append(line);
+
+      // a copy of the heading text (math too), without its footnote numbers, links, and ids (they must stay unique)
+      const label = heading.cloneNode(true);
+      label.querySelectorAll(".footnote-ref, sup:has(> a[data-footnote-ref])").forEach(el => el.remove());
+      label.querySelectorAll("a").forEach(el => el.replaceWith(...el.childNodes));
+      label.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+      const link = document.createElement("a");
+      link.className = "progress-tracker-link";
+      link.dataset.level = level;
+      link.href = `#${heading.id}`;
+      link.append(...label.childNodes);
+      const listItem = document.createElement("li");
+      listItem.append(link);
+      panel.append(listItem);
+
+      // the .mdx headings have no `tabindex`; with `-1`, the heading can get the focus (below) but is not a Tab stop
+      if (!heading.hasAttribute("tabindex")) {
+        heading.setAttribute("tabindex", "-1");
+      }
+      link.addEventListener("click", event => {
+        // Ctrl/Cmd/Shift + click: the browser opens the link (new tab or window)
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+          return;
+        }
+        event.preventDefault();
+        const lock = {
+          index: items.findIndex(item => item.link === link),
+          y: null
+        };
+        clicked = lock;
+        setActive(lock.index);
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        heading.scrollIntoView({
+          behavior: reduceMotion
+            ? "auto"
+            : "smooth",
+          block: "start"
+        });
+        // `replace`, so that the Back button leaves the post and does not go through its sections
+        history.replaceState(null, "", link.hash);
+        // the next Tab goes on from the heading
+        heading.focus({preventScroll: true});
+        // a browser without the `scrollend` event (or a click that does not scroll): the scroll is done after 1 s
+        setTimeout(() => {
+          if (clicked === lock && lock.y === null) {
+            lock.y = window.scrollY;
+          }
+        }, 1000);
+      });
+      return {line, link};
+    });
+
+    let activeIndex = -1;
+    const setActive = index => {
+      if (index === activeIndex) {
+        return;
+      }
+      activeIndex = index;
+      items.forEach(({line, link}, i) => {
+        line.classList.toggle("is-read", i < index);
+        line.classList.toggle("is-active", i === index);
+        if (i === index) {
+          link.setAttribute("aria-current", "location");
+        } else {
+          link.removeAttribute("aria-current");
+        }
+      });
+      // a long list scrolls in its box: keep the active heading in the middle of the box, but not while the reader uses the box
+      const link = items[index].link;
+      if (panel.scrollHeight > panel.clientHeight && !tracker.matches(":hover")) {
+        panel.scrollTop = link.offsetTop - (panel.clientHeight - link.offsetHeight) / 2;
+      }
+    };
+
+    // the active section: the last heading at or above 80px from the top of the window (a heading that a click moved to the top is at 2rem,
+    // see `scroll-mt` in the styles); at the end of the page, the last heading; above the first heading, the first heading.
+    // A page that is too short to scroll is not "at the end": its first heading is active
+    const update = () => {
+      if (clicked) {
+        if (clicked.y === null || Math.abs(window.scrollY - clicked.y) < 2) {
+          return;
+        }
+        clicked = null;
+      }
+      const atEnd = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const index = atEnd
+        ? headings.length - 1
+        : headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 80);
+      setActive(Math.max(index, 0));
+    };
+
+    // one update for each frame, on scroll, on resize, and when the post changes height (an image loads, a `<details>` box opens)
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+      }
+    };
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
+    window.addEventListener("resize", scheduleUpdate);
+    window.addEventListener("scrollend", () => {
+      if (clicked && clicked.y === null) {
+        clicked.y = window.scrollY;
+      }
+    });
+    new ResizeObserver(scheduleUpdate).observe(document.querySelector(".post-body"));
+
+    // before the page card, so that the Tab order is: tab bar, headings, post
+    document.getElementById("innerBody").before(tracker);
+    update();
+  })();
+</script>
+
+
+
+<script>
+  (() => {
+    const article = document.querySelector(".post");
+    const body = article?.querySelector(".post-body");
+    const control = article?.querySelector(".reading-mode");
+    if (!body || !control) {
+      return;
+    }
+
+    // the chunks: lists of the elements of `.post-body`, in order; each element gets `data-chunk` (its chunk number)
+    const chunks = [];
+    // the last chunk has only headings (so far), and the last of them has this level
+    let headingsOnly = false;
+    let lastLevel = 0;
+    let inFootnotes = false;
+    [...body.children].forEach(el => {
+      const level = /^H[1-6]$/.test(el.tagName)
+        ? Number(el.tagName[1])
+        : 0;
+      // the footnotes at the end (.md: `hr.footnotes-sep` and `section.footnotes`, .mdx: `section[data-footnotes]`)
+      const isFootnotes = el.matches(".footnotes-sep, .footnotes, [data-footnotes]");
+      let startsChunk = chunks.length === 0;
+      if (isFootnotes) {
+        startsChunk ||= !inFootnotes;
+        inFootnotes = true;
+      } else if (level > 0 && !inFootnotes) {
+        startsChunk ||= !(headingsOnly && level > lastLevel);
+      }
+      if (startsChunk) {
+        chunks.push([]);
+        headingsOnly = true;
+      }
+      chunks.at(-1).push(el);
+      el.dataset.chunk = chunks.length - 1;
+      if (level > 0 && !isFootnotes) {
+        lastLevel = level;
+      } else {
+        headingsOnly = false;
+      }
+    });
+    // a post with one chunk does not need the switch
+    if (chunks.length < 2) {
+      return;
+    }
+
+    const isPresenting = () => article.dataset.readingMode === "presentation";
+
+    let activeIndex = -1;
+    const setActive = index => {
+      if (index === activeIndex) {
+        return;
+      }
+      activeIndex = index;
+      chunks.forEach((els, i) => els.forEach(el => el.classList.toggle("is-current-chunk", i === index)));
+    };
+
+    // after a click on a link to a part of this post (progress tracker, `[see](#id)`, the ↩ of a footnote), the chunk of that part stays clear
+    // until the reader scrolls again: a short chunk that the link moved to the top of the window is not at the middle of the window
+    let lock = null;
+
+    // the active chunk: the last chunk that starts at or above the focus line. The focus line is at the middle of the window;
+    // near the top of the page it moves up to the top of the window, and near the end it moves down to the bottom,
+    // so that each chunk is active for some part of the scroll, the first chunk at the top of the page, and the last chunk at the end
+    const update = () => {
+      if (!isPresenting()) {
+        return;
+      }
+      if (lock) {
+        if (lock.y === null || Math.abs(window.scrollY - lock.y) < 2) {
+          setActive(lock.index);
+          return;
+        }
+        lock = null;
+      }
+      const height = window.innerHeight;
+      const half = height / 2;
+      const scrolled = Math.max(window.scrollY, 0);
+      const remaining = Math.max(document.documentElement.scrollHeight - height - scrolled, 0);
+      const focus = Math.min(scrolled, half) + Math.max(half - remaining, 0);
+      const index = chunks.findLastIndex(els => {
+        // the first element of the chunk that is in the layout (the `hr.footnotes-sep` is hidden)
+        const first = els.find(el => el.getClientRects().length > 0);
+        return first !== undefined && first.getBoundingClientRect().top <= focus;
+      });
+      setActive(Math.max(index, 0));
+    };
+
+    // one update for each frame, on scroll, on resize, and when the post changes height (an image loads, a `<details>` box opens)
+    let frame = 0;
+    const scheduleUpdate = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          update();
+        });
+      }
+    };
+    window.addEventListener("scroll", scheduleUpdate, {passive: true});
+    window.addEventListener("resize", scheduleUpdate);
+    new ResizeObserver(scheduleUpdate).observe(body);
+
+    // the progress tracker stops the default action of its links, but the click still comes here.
+    // Not the footnote numbers: on a touch screen, the first tap only shows the footnote in a box, and the page does not move
+    document.addEventListener("click", event => {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (!isPresenting() || !link || link.matches("[data-footnote-ref], .footnote-ref a")) {
+        return;
+      }
+      // Ctrl/Cmd/Shift + click: the browser opens the link in a new tab or window
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+        return;
+      }
+      let target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+      // the element of `.post-body` that holds the target
+      while (target && target.parentElement !== body) {
+        target = target.parentElement;
+      }
+      if (!target?.dataset.chunk) {
+        return;
+      }
+      const current = {
+        index: Number(target.dataset.chunk),
+        y: null
+      };
+      lock = current;
+      setActive(current.index);
+      // a browser without the `scrollend` event (or a click that does not scroll): the scroll is done after 1 s
+      setTimeout(() => {
+        if (lock === current && current.y === null) {
+          current.y = window.scrollY;
+        }
+      }, 1000);
+    });
+    window.addEventListener("scrollend", () => {
+      if (lock && lock.y === null) {
+        lock.y = window.scrollY;
+      }
+    });
+
+    // the mode: "plain" or "presentation"
+    const storageKey = "reading-mode";
+    const readMode = () => {
+      try {
+        return localStorage.getItem(storageKey) === "presentation"
+          ? "presentation"
+          : "plain";
+      } catch {
+        // storage is blocked
+        return "plain";
+      }
+    };
+    const setMode = mode => {
+      article.dataset.readingMode = mode;
+      control.querySelector(`input[value="${mode}"]`).checked = true;
+      lock = null;
+      activeIndex = -1;
+      update();
+    };
+
+    control.addEventListener("change", event => {
+      const mode = event.target.value;
+      try {
+        localStorage.setItem(storageKey, mode);
+      } catch {
+        // storage is blocked; the mode then lasts for this page only
+      }
+      setMode(mode);
+    });
+    // a page restored by the Back/Forward buttons: the reader can have changed the mode on another post
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) {
+        setMode(readMode());
+      }
+    });
+
+    control.hidden = false;
+    setMode(readMode());
+  })();
+</script>
+
+
+
+
+<script>
+  (() => {
+    // footnote numbers (.mdx: `data-footnote-ref`, .md: `sup.footnote-ref`)
+    const refSelector = ".post-body a[data-footnote-ref], .post-body .footnote-ref a";
+    const refs = document.querySelectorAll(refSelector);
+    if (refs.length === 0) {
+      return;
+    }
+
+    const popup = document.createElement("div");
+    popup.className = "footnote-popup";
+    popup.setAttribute("role", "tooltip");
+    popup.hidden = true;
+    document.querySelector(".post-body").append(popup);
+
+    let activeRef = null;
+    // how the box was opened: "mouse", "keyboard", or "touch"; only the same input closes it again
+    let openedBy = null;
+    let hideTimer = 0;
+    let lastPointerType = "mouse";
+
+    // below the number (above it if there is no room below), centred on it, and inside the window
+    const place = ref => {
+      const gap = 6;
+      const margin = 12;
+      const refBox = ref.getBoundingClientRect();
+      const parentBox = popup.offsetParent.getBoundingClientRect();
+      const width = popup.offsetWidth;
+      const height = popup.offsetHeight;
+      const viewportWidth = document.documentElement.clientWidth;
+      const left = Math.min(Math.max(refBox.left + refBox.width / 2 - width / 2, margin), viewportWidth - margin - width);
+      const below = refBox.bottom + gap;
+      const above = refBox.top - gap - height;
+      const top = below + height > window.innerHeight - margin && above > margin
+        ? above
+        : below;
+      popup.style.setProperty("--footnote-x", `${left - parentBox.left}px`);
+      popup.style.setProperty("--footnote-y", `${top - parentBox.top}px`);
+    };
+
+    const show = (ref, via) => {
+      clearTimeout(hideTimer);
+      openedBy = via;
+      const note = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
+      if (!note) {
+        return;
+      }
+      if (activeRef !== ref) {
+        // copy of the footnote, without its "back to text" link and ids (they must stay unique)
+        const copy = note.cloneNode(true);
+        copy.querySelectorAll(".footnote-backref, [data-footnote-backref]").forEach(el => el.remove());
+        copy.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        popup.replaceChildren(...copy.childNodes);
+        activeRef = ref;
+      }
+      popup.hidden = false;
+      place(ref);
+    };
+
+    const hide = () => {
+      clearTimeout(hideTimer);
+      popup.hidden = true;
+      activeRef = null;
+      openedBy = null;
+    };
+
+    // a short delay, so that the mouse can move from the number into the box
+    const hideSoon = () => {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hide, 250);
+    };
+
+    refs.forEach(ref => {
+      ref.addEventListener("pointerdown", event => {
+        lastPointerType = event.pointerType;
+      });
+      ref.addEventListener("pointerenter", event => {
+        if (event.pointerType === "mouse") {
+          show(ref, "mouse");
+        }
+      });
+      ref.addEventListener("pointerleave", event => {
+        if (event.pointerType === "mouse" && openedBy === "mouse") {
+          hideSoon();
+        }
+      });
+      // keyboard focus only (a click also focuses the link, but not with :focus-visible)
+      ref.addEventListener("focus", () => {
+        if (ref.matches(":focus-visible")) {
+          show(ref, "keyboard");
+        }
+      });
+      ref.addEventListener("blur", () => {
+        if (openedBy === "keyboard") {
+          hideSoon();
+        }
+      });
+      ref.addEventListener("click", event => {
+        if (lastPointerType !== "mouse" && activeRef !== ref) {
+          // touch: the first tap shows the box
+          event.preventDefault();
+          show(ref, "touch");
+        } else {
+          // mouse click, Enter key, or a second tap: the link jumps to the footnote at the end, so the box is not needed
+          hide();
+        }
+        lastPointerType = "mouse";
+      });
+    });
+
+    popup.addEventListener("pointerenter", () => clearTimeout(hideTimer));
+    popup.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && openedBy === "mouse") {
+        hideSoon();
+      }
+    });
+    // close with Escape, or with a click or tap outside the box
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        hide();
+      }
+    });
+    document.addEventListener("click", event => {
+      if (!popup.hidden && !popup.contains(event.target) && !event.target.closest(refSelector)) {
+        hide();
+      }
+    });
+    window.addEventListener("resize", () => {
+      if (activeRef) {
+        place(activeRef);
+      }
+    });
+  })();
+</script>
+
+      </main>
+    </div>
+    
+    <button
+      type="button"
+      id="scroll-top-btn"
+      aria-label="Scroll to top"
+      title="Scroll to top">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></svg>
+    </button>
+    <script>
+    const scrollTopBtn = document.getElementById("scroll-top-btn");
+      const toggleScrollTopBtn = () => {
+        scrollTopBtn
+          .classList
+          .toggle("is-shown", window.scrollY > 400);
+      };
+      window.addEventListener("scroll", toggleScrollTopBtn, {passive: true});
+      toggleScrollTopBtn();
+      scrollTopBtn.addEventListener("click", () => {
+        const reduceMotion = window
+          .matchMedia("(prefers-reduced-motion: reduce)")
+          .matches;
+        window.scrollTo({
+          top: 0,
+          behavior: reduceMotion
+            ? "auto"
+            : "smooth"
+        });
+      });
+    </script>
+  </body>
+</html>

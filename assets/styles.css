@@ -30,6 +30,10 @@ a {
   @apply underline text-blue-500;
 }
 
+figcaption {
+  @apply text-sm;
+}
+
 /* folder-style tabs; the active tab is white, taller, and joins the page card;
    when the tabs do not fit (many open posts on a narrow screen), the bar scrolls sideways like a browser tab strip;
    `pt-2` keeps the upward tab shadows inside the scroll box */
@@ -364,7 +368,7 @@ section {
   }
 
   figcaption {
-    @apply mt-2 text-center text-sm text-gray-500;
+    @apply mt-2 text-center text-gray-500;
   }
 
   hr {
@@ -656,4 +660,550 @@ section {
 
 .bo-demo-status {
   @apply mt-1 text-center text-sm text-gray-600 tabular-nums;
+}
+
+/* FP16 model-size demo (`<figure class="model-size-demo">` in blog/agentic-ai-i/index.md);
+   `model-size-demo.js` in the same folder adds the readout, the slider, and the model buttons before the caption.
+   The slider thumb is 18px wide, so its centre moves from 9px to (width - 9px). The track and axis SVGs have 9px
+   margins, so that their 0% and 100% line up with the centre of the thumb at the two ends. */
+.model-size-demo {
+  @apply mx-auto max-w-2xl;
+}
+
+.model-size-demo-readout {
+  @apply text-center tabular-nums;
+}
+
+/* the model at the slider; empty between the markers, and the minimum height stops the lines below from moving */
+.model-size-demo-name {
+  @apply min-h-5 text-sm font-semibold text-gray-600;
+}
+
+/* the headline: the number of parameters → the size, each with its unit below it */
+.model-size-demo-headline {
+  @apply flex items-start justify-center gap-4 md:gap-6;
+}
+
+.model-size-demo-value {
+  @apply font-post-heading text-3xl font-medium text-gray-900 md:text-4xl;
+}
+
+.model-size-demo-unit {
+  @apply text-sm text-gray-500;
+}
+
+.model-size-demo-arrow {
+  @apply font-post-heading text-3xl text-gray-300 md:text-4xl;
+}
+
+/* the devices: green when the model fits in their memory */
+.model-size-demo-fits {
+  @apply mt-3 flex flex-wrap items-center justify-center gap-1.5 text-xs text-gray-500;
+}
+
+.model-size-demo-device {
+  @apply rounded-full border px-2 py-0.5;
+
+  &[data-fits="true"] {
+    @apply border-green-600 bg-green-50 text-green-700;
+  }
+
+  &[data-fits="false"] {
+    @apply border-gray-200 text-gray-400;
+  }
+}
+
+.model-size-demo-extra {
+  @apply mt-2 text-center text-sm text-gray-600 tabular-nums;
+}
+
+.model-size-demo-track {
+  @apply relative mt-6 flex h-10 items-center;
+
+  svg {
+    @apply pointer-events-none absolute inset-y-0 left-[9px] h-full w-[calc(100%-18px)] overflow-visible;
+  }
+
+  input[type="range"] {
+    @apply relative h-[18px] w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-none;
+  }
+
+  /* the two engines need separate rules: one selector list with both pseudo-elements is dropped by each browser */
+  input[type="range"]::-webkit-slider-runnable-track {
+    @apply h-[18px] bg-transparent;
+  }
+
+  input[type="range"]::-moz-range-track {
+    @apply h-[18px] bg-transparent;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    @apply box-border size-[18px] appearance-none rounded-full border-2 border-white bg-blue-600 shadow;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    @apply box-border size-[18px] rounded-full border-2 border-white bg-blue-600 shadow;
+  }
+
+  input[type="range"]:focus-visible::-webkit-slider-thumb {
+    @apply ring-2 ring-blue-300;
+  }
+
+  input[type="range"]:focus-visible::-moz-range-thumb {
+    @apply ring-2 ring-blue-300;
+  }
+}
+
+.model-size-demo-rail,
+.model-size-demo-fill {
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.model-size-demo-rail {
+  @apply stroke-gray-200;
+}
+
+.model-size-demo-fill {
+  @apply stroke-blue-300;
+}
+
+/* blue: open-weight dense models; amber: the models in the table at the top of the post (the same colours as their buttons) */
+.model-size-demo-tick {
+  stroke-width: 2;
+  stroke-linecap: round;
+
+  &.is-open {
+    @apply stroke-blue-500;
+  }
+
+  &.is-table {
+    @apply stroke-amber-500;
+  }
+
+  &.is-active,
+  &.is-hover {
+    stroke-width: 4;
+  }
+}
+
+.model-size-demo-axis {
+  @apply mx-[9px] block h-9 w-[calc(100%-18px)] overflow-visible;
+
+  line {
+    @apply stroke-gray-300;
+  }
+
+  .is-params {
+    @apply fill-gray-500 text-xs;
+  }
+
+  .is-bytes {
+    @apply fill-gray-400 text-[0.6875rem];
+  }
+}
+
+.model-size-demo-markers {
+  @apply mt-3 space-y-2 text-xs;
+}
+
+.model-size-demo-group {
+  @apply flex flex-wrap items-center gap-1.5 text-gray-500;
+
+  button {
+    @apply cursor-pointer rounded-full border bg-white px-2 py-0.5;
+  }
+
+  &.is-open button {
+    @apply border-blue-300 text-blue-700 hover:bg-blue-50;
+  }
+
+  &.is-table button {
+    @apply border-amber-300 text-amber-800 hover:bg-amber-50;
+  }
+
+  /* the model at the slider; after the hover rules, so that it wins */
+  &.is-open button[aria-pressed="true"] {
+    @apply border-blue-600 bg-blue-600 text-white;
+  }
+
+  &.is-table button[aria-pressed="true"] {
+    @apply border-amber-500 bg-amber-500 text-white;
+  }
+}
+
+/* History demos (`<figure class="history-demo" data-demo="...">` in blog/agentic-ai-i/index.md);
+   `history-demos.js` in the same folder adds the header, the timeline, and the demo before the caption.
+   The demos: feedback (gecko and mosquito), pandemonium (letter demons), attention (one sentence), cot (two prompts). */
+.history-demo {
+  @apply mx-auto max-w-2xl rounded-lg border border-gray-200 p-3 md:p-4;
+}
+
+.history-demo-header {
+  @apply flex flex-wrap items-baseline gap-x-2;
+}
+
+.history-demo-year {
+  @apply font-post-heading text-xl font-medium text-blue-600;
+}
+
+.history-demo-title {
+  @apply font-semibold text-gray-800;
+}
+
+.history-demo-ago {
+  @apply ml-auto text-xs text-gray-500;
+}
+
+/* the timeline: 1940 to 2030, a dot for each milestone (the dots of the other figures are links) */
+.history-demo-timeline {
+  @apply mt-1 mb-3 block h-9 w-full overflow-visible;
+}
+
+.history-demo-axis {
+  @apply stroke-gray-300;
+}
+
+.history-demo-now {
+  @apply stroke-gray-400;
+  stroke-dasharray: 2 2;
+}
+
+.history-demo-tick {
+  @apply fill-gray-400 text-[0.625rem];
+}
+
+.history-demo-dot {
+  @apply fill-gray-300 transition-colors;
+
+  &.is-current {
+    @apply fill-blue-600;
+  }
+}
+
+.history-demo-hit {
+  @apply cursor-pointer fill-transparent;
+}
+
+.history-demo-timeline a:hover .history-demo-dot,
+.history-demo-timeline a:focus-visible .history-demo-dot {
+  @apply fill-blue-400;
+}
+
+/* the buttons of all the demos */
+.history-demo-controls,
+.history-demo-toggle {
+  @apply mt-3 flex flex-wrap items-center gap-2 text-sm text-gray-600;
+
+  button {
+    @apply cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-100;
+  }
+
+  &.is-centred {
+    @apply justify-center;
+  }
+}
+
+.history-demo-toggle {
+  @apply mt-0 mb-3 justify-center;
+
+  button[aria-pressed="true"] {
+    @apply border-blue-600 bg-blue-600 text-white hover:bg-blue-600;
+  }
+}
+
+/* feedback: the arena, the gecko's line to where it thinks the mosquito is, and the loop steps */
+.history-demo-arena {
+  @apply block h-auto w-full touch-pan-y rounded-md border border-gray-200 bg-gray-50 select-none;
+}
+
+.history-demo-emoji {
+  @apply text-[26px];
+
+  &.is-mosquito {
+    @apply text-[20px];
+  }
+}
+
+.history-demo-belief-line {
+  @apply stroke-blue-300;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.history-demo-belief {
+  @apply fill-none stroke-transparent;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+/* with the eyes closed, the line goes to the last-seen place, which gets a circle */
+.history-demo-arena.is-blind {
+  .history-demo-belief-line {
+    @apply stroke-gray-400;
+  }
+
+  .history-demo-belief {
+    @apply stroke-gray-400;
+  }
+}
+
+.history-demo-gotcha {
+  @apply fill-green-600 text-sm font-bold;
+}
+
+/* on a small screen, the three steps share the width and the arrows are hidden */
+.history-demo-loop {
+  @apply mt-3 flex items-stretch justify-center gap-1.5 text-center sm:items-center;
+}
+
+.history-demo-loop-step {
+  @apply min-w-0 flex-1 rounded-md border sm:min-w-36 sm:flex-none border-gray-200 px-2 py-1 transition-colors duration-150 motion-reduce:transition-none;
+
+  &.is-active {
+    @apply border-blue-500 bg-blue-50;
+  }
+
+  &.is-off {
+    @apply opacity-50;
+
+    .history-demo-loop-name {
+      @apply line-through;
+    }
+  }
+}
+
+.history-demo-loop-name {
+  @apply text-xs font-semibold text-gray-700;
+}
+
+.history-demo-loop-value {
+  @apply text-xs text-gray-500 tabular-nums;
+}
+
+.history-demo-loop-arrow {
+  @apply hidden text-gray-400 sm:inline;
+}
+
+.history-demo-score {
+  @apply ml-auto tabular-nums;
+}
+
+/* pandemonium: the image demon (the grid) beside the other demons */
+.history-demo-pandemonium {
+  @apply grid grid-cols-1 gap-4 sm:grid-cols-[9rem_minmax(0,1fr)];
+}
+
+.history-demo-pd-heading {
+  @apply mb-1 text-xs font-semibold text-gray-600;
+
+  &:not(:first-child) {
+    @apply mt-3;
+  }
+}
+
+.history-demo-pd-grid {
+  @apply mx-auto block h-auto w-36 rounded-md border border-gray-200 bg-gray-50;
+}
+
+.history-demo-pd-stroke {
+  @apply cursor-pointer outline-none;
+
+  .is-line {
+    @apply stroke-gray-200 transition-colors;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 2 6;
+  }
+
+  .is-hit {
+    @apply stroke-transparent;
+    stroke-width: 16;
+  }
+
+  &:hover .is-line,
+  &:focus-visible .is-line {
+    @apply stroke-blue-300;
+    stroke-dasharray: none;
+  }
+
+  &.is-on .is-line {
+    @apply stroke-gray-900;
+    stroke-width: 7;
+    stroke-dasharray: none;
+  }
+
+  &.is-on:hover .is-line,
+  &.is-on:focus-visible .is-line {
+    @apply stroke-gray-600;
+  }
+}
+
+.history-demo-pd-point {
+  @apply pointer-events-none fill-gray-400;
+}
+
+.history-demo-pd-features {
+  @apply grid grid-cols-1 gap-x-4 text-sm sm:grid-cols-2;
+
+  li {
+    @apply flex items-center gap-2 transition-opacity;
+
+    &.is-zero {
+      @apply opacity-40;
+    }
+  }
+}
+
+.history-demo-pd-glyph {
+  @apply w-4 text-center font-mono text-gray-500;
+}
+
+.history-demo-pd-count {
+  @apply ml-auto font-semibold text-gray-900 tabular-nums;
+}
+
+/* the cognitive demons: the louder the shout, the darker the tile; the loudest gets a ring */
+.history-demo-pd-tiles {
+  @apply grid grid-cols-6 gap-1 sm:grid-cols-9;
+}
+
+.history-demo-pd-tile {
+  @apply flex cursor-pointer flex-col items-center rounded-md border border-gray-200 bg-white py-0.5 leading-tight text-gray-400 transition-colors hover:border-gray-400;
+
+  &[data-level="1"] {
+    @apply bg-blue-50 text-gray-500;
+  }
+
+  &[data-level="2"] {
+    @apply bg-blue-100 text-gray-600;
+  }
+
+  &[data-level="3"] {
+    @apply bg-blue-200 text-gray-700;
+  }
+
+  &[data-level="4"] {
+    @apply bg-blue-300 text-gray-900;
+  }
+
+  &[data-level="5"] {
+    @apply bg-blue-500 text-white;
+  }
+
+  &.is-winner {
+    @apply ring-2 ring-amber-400;
+  }
+}
+
+.history-demo-pd-letter {
+  @apply font-post-heading text-base font-semibold;
+}
+
+.history-demo-pd-shout {
+  @apply text-[0.625rem] tabular-nums;
+}
+
+.history-demo-pd-decision {
+  @apply mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900;
+}
+
+/* attention: the words that look (left), the lines, and the words they look at (right).
+   Each row is 1.75rem high and the columns have no gaps, because the script puts the ends of the lines at the middle of each row. */
+.history-demo-attention {
+  @apply grid grid-cols-[auto_minmax(4rem,14rem)_auto] justify-center gap-x-1;
+}
+
+.history-demo-attention-label {
+  @apply mb-1 text-xs font-semibold text-gray-500 first:text-right;
+}
+
+.history-demo-words {
+  @apply flex flex-col;
+
+  &.is-query {
+    @apply items-end;
+  }
+
+  &.is-key {
+    @apply items-start;
+  }
+}
+
+.history-demo-token {
+  @apply flex h-7 items-center rounded-md border-2 border-transparent px-1.5 text-sm text-gray-700 transition-colors duration-150 motion-reduce:transition-none;
+
+  &[data-level="1"] {
+    @apply bg-blue-50;
+  }
+
+  &[data-level="2"] {
+    @apply bg-blue-100;
+  }
+
+  &[data-level="3"] {
+    @apply bg-blue-200 text-gray-900;
+  }
+
+  &[data-level="4"] {
+    @apply bg-blue-500 text-white;
+  }
+}
+
+.history-demo-words.is-query .history-demo-token {
+  @apply cursor-pointer hover:border-gray-300;
+
+  &[aria-pressed="true"] {
+    @apply border-gray-900 font-semibold;
+  }
+}
+
+.history-demo-lines {
+  @apply block h-full w-full;
+
+  path {
+    @apply fill-none stroke-blue-500;
+  }
+}
+
+.history-demo-readout {
+  @apply mt-3 text-center text-sm text-gray-600 tabular-nums;
+}
+
+/* chain of thought: the prompt and the model output; the steps in the worked example are marked */
+.history-demo-chat-label {
+  @apply mt-3 mb-1 text-xs font-semibold text-gray-600 first:mt-0;
+}
+
+.history-demo-prompt,
+.history-demo-output {
+  @apply rounded-md p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap md:text-sm;
+}
+
+.history-demo-prompt {
+  @apply bg-gray-50 text-gray-700;
+
+  mark {
+    @apply rounded-sm bg-amber-100 text-gray-900;
+  }
+}
+
+.history-demo-output {
+  @apply min-h-16 border border-gray-200 text-gray-900;
+}
+
+.history-demo-caret {
+  @apply animate-pulse text-blue-500 motion-reduce:animate-none;
+}
+
+.history-demo-verdict {
+  @apply ml-2 rounded-sm px-1.5 py-0.5 font-sans font-semibold whitespace-nowrap;
+
+  &.is-right {
+    @apply bg-green-50 text-green-700;
+  }
+
+  &.is-wrong {
+    @apply bg-red-50 text-red-700;
+  }
 }
