@@ -7,7 +7,8 @@ import markdownItAnchor from "markdown-it-anchor";
 import markdownItFootnote from "markdown-it-footnote";
 import yaml from "js-yaml";
 import katex from "katex";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as runtime from "react/jsx-runtime";
@@ -103,7 +104,7 @@ export const config = {
 const blogPostGlob = "blog/*/index.{md,mdx}";
 
 // Dates show as calendar days in this time zone. A YAML date (`2026-11-23`) is UTC midnight, which is the same day here;
-// a real timestamp (`date: Render`, `git Created`, `Last Modified`) shows the local day, not the UTC day.
+// a real timestamp (`date: changed`, `git Created`, `Last Modified`) shows the local day, not the UTC day.
 // (Keep a time zone at UTC or east of it: west of UTC, a YAML date would show as the day before.)
 const siteTimeZone = "Asia/Ho_Chi_Minh";
 
@@ -125,6 +126,11 @@ const isoDateFormat = new Intl.DateTimeFormat("en-GB", {
 // 200 is for technical text with math and code; general non-fiction is approximately 240.
 const readingWordsPerMinute = 200;
 
+// `date: changed` in front matter: the time of the first build after the last change to the post file.
+// This file keeps the date and a hash of the file for each post: commit it with the post and `docs/`.
+// To set a date by hand, change `date` in this file and do not change `sha256`.
+const postDatesPath = "./_config/post-dates.json";
+
 export default async function (eleventyConfig) {
     // Set ouput dir (`docs` for GH Pages)
     eleventyConfig.setOutputDirectory("docs");
@@ -137,10 +143,40 @@ export default async function (eleventyConfig) {
     // Copy the images and scripts that sit next to the posts (thumbnails, figures, interactive demos)
     eleventyConfig.addPassthroughCopy("blog/**/*.{png,jpg,jpeg,gif,webp,avif,svg,js}");
 
-    // `date: Render` in front matter: the date of the build. It changes each time the site is rendered.
-    eleventyConfig.addDateParsing((dateValue) => {
-        if (typeof dateValue === "string" && dateValue.toLowerCase() === "render") {
-            return new Date();
+    // `date: changed` in front matter: if the hash of the post file is the same as in `postDatesPath`, the date stays;
+    // if not (or the post is new), the date becomes the time of this build. A build with no change to the post keeps its date.
+    const postDates = existsSync(postDatesPath) ? JSON.parse(readFileSync(postDatesPath, "utf8")) : {};
+    let postDatesChanged = false;
+    // the build writes this file: a write must not start one more build in `--serve`
+    eleventyConfig.watchIgnores.add(postDatesPath);
+
+    eleventyConfig.addDateParsing(function (dateValue) {
+        if (typeof dateValue !== "string" || dateValue.toLowerCase() !== "changed") {
+            return;
+        }
+        const inputPath = this.page.inputPath.replace(/^\.\//, "");
+        // CRLF and LF line endings give the same hash, so a save from a Windows editor does not change the date
+        const content = readFileSync(inputPath, "utf8").replace(/\r\n/g, "\n");
+        const sha256 = createHash("sha256").update(content).digest("hex");
+        if (postDates[inputPath]?.sha256 !== sha256) {
+            postDates[inputPath] = { date: new Date().toISOString(), sha256 };
+            postDatesChanged = true;
+        }
+        return new Date(postDates[inputPath].date);
+    });
+
+    eleventyConfig.on("eleventy.after", () => {
+        // remove the posts that were deleted or moved
+        for (const inputPath of Object.keys(postDates)) {
+            if (!existsSync(inputPath)) {
+                delete postDates[inputPath];
+                postDatesChanged = true;
+            }
+        }
+        if (postDatesChanged) {
+            const sorted = Object.fromEntries(Object.entries(postDates).sort(([a], [b]) => a.localeCompare(b)));
+            writeFileSync(postDatesPath, `${JSON.stringify(sorted, null, 2)}\n`);
+            postDatesChanged = false;
         }
     });
 
