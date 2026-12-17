@@ -293,8 +293,10 @@ export default async function (eleventyConfig) {
     // `post.njk` loads Scrollama (copied from node_modules) and `_includes/scrolly.njk` only on posts that use it.
     eleventyConfig.amendLibrary("md", (mdLib) => mdLib.use(scrolly));
     eleventyConfig.addPassthroughCopy({ "node_modules/scrollama/build/scrollama.min.js": "assets/vendor/scrollama.min.js" });
-    // `{highlight}` puts the SVG files of the post into its page, so a change to an SVG must build the posts again
-    eleventyConfig.addWatchTarget("./blog/**/*.svg");
+    // `{highlight}` puts the SVG files of the post into its page, so a change to an SVG must build the posts again.
+    // Keep `md,mdx` in this glob: chokidar 3 lets a `blog/**` glob (this one or the passthrough copy above) take the
+    // `blog/` folders, and then the default `./**/*.md` glob does not watch the posts, so `--serve` does not see a change to them.
+    eleventyConfig.addWatchTarget("./blog/**/*.{md,mdx,svg}");
 
     // MDX support (with LaTeX math, heading ids, and GitHub Markdown: footnotes, tables, strikethrough, task lists)
     eleventyConfig.addExtension("mdx", {
