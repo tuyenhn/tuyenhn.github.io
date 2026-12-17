@@ -31,7 +31,7 @@ Notes:
 - Without `description`, the blog list shows the start of the post text (headings, code, and images are skipped), cut to two lines.
 - Markdown is not run through Nunjucks or Liquid, so `{{ }}` in code (for example R tidy evaluation) stays as written. To use Nunjucks shortcodes such as `{% lucide "github" %}` in one post, add `templateEngineOverride: njk,md` to its front matter, and wrap code that contains `{{ }}` or `{% %}` in `{% raw %}…{% endraw %}`.
 - A post opens in its own tab in the tab bar, next to "about me" and "blog". Open tabs stay until the visitor closes them (`×`) or closes the browser tab.
-- `date: Render` sets the date to the day of the build (it changes on every render). `date: git Created` sets it to the day of the first commit of the post.
+- `date: changed` sets the date to the day of the first build after the last change to the post file. A build with no change to the post keeps its date. The build keeps the dates in `_config/post-dates.json`, with a hash of each post file: commit that file with `docs/`. To set a date by hand, change `date` in that file and do not change `sha256`. `date: git Created` sets the date to the day of the first commit of the post.
 
 ## Footnotes in a post
 
