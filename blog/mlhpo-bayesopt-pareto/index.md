@@ -2,7 +2,7 @@
 title: Machine Learning Hyperparameter Tuning, Bayesian Optimisation, and the Pareto Front
 description: A short overview of hyperparameter tuning in a typical Machine Learning workflow, exploring (and exploiting) the usage of Bayesian Optimisation in hypertuning, and, finally, discover the Pareto Front
 
-date: render
+date: changed
 ---
 
 # Machine Learning
